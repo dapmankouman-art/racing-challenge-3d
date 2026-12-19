@@ -3,349 +3,172 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Racing Challenge 3D CI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#101820;color:white;font-family:Arial;touch-action:none}
-canvas{display:block}
-#hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
-.info{background:#101820dd;padding:9px;border-radius:9px;font-size:12px;font-weight:bold}
-#controls{position:absolute;bottom:12px;left:12px;right:12px;display:none;justify-content:space-between}
-.group{display:flex;gap:9px}
-button{border:1px solid #ffffff55;border-radius:12px;background:#1b3048;color:white;padding:14px;font-size:17px;font-weight:bold;touch-action:none}
-button:active{background:#ffc400;color:#111}
-#gas{background:#137c42}
-#brake{background:#a52c32}
-#screen{position:absolute;inset:0;background:#08111dee;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center}
-.card{width:min(500px,95vw);max-height:95vh;overflow:auto;background:#17283b;padding:18px;border-radius:18px;border:1px solid #ffffff33}
-h1{color:#ffc400;font-size:24px}
-h2{color:#ffc400}
-#carName{font-size:21px;font-weight:bold}
-#carDesc{font-size:13px;color:#cbd5e1}
-#carPreview{height:110px;display:flex;align-items:center;justify-content:center;font-size:75px}
-.stats{text-align:left;font-size:13px;line-height:2}
-.colors{display:flex;justify-content:center;gap:12px;margin:12px}
-.color{width:30px;height:30px;border-radius:50%;border:2px solid white;padding:0;min-width:30px}
-.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
-#play{background:#ffc400;color:#111;min-width:150px}
-#status{font-size:22px;color:#ffc400;font-weight:bold}
-#rotate{display:none;position:absolute;inset:0;background:#101820;z-index:20;align-items:center;justify-content:center;text-align:center}
-@media(orientation:portrait){#rotate{display:flex}}
-@media(orientation:landscape){#rotate{display:none}}
+body{margin:0;background:#07111d;color:white;font-family:Arial,sans-serif;overflow:hidden}
+button{border:0;border-radius:12px;padding:13px 18px;font-weight:bold;cursor:pointer}
+#garage{position:fixed;inset:0;z-index:5;background:linear-gradient(145deg,#081526,#163b50);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:15px;text-align:center;overflow:auto}
+h1{font-size:27px;color:#00e5ff;margin:8px}
+.subtitle{color:#b8d8e5;margin:5px}
+.car-preview{width:min(340px,90vw);height:145px;border-radius:20px;background:linear-gradient(#21465a,#102333);display:flex;align-items:center;justify-content:center;margin:18px 0;font-size:85px;border:1px solid #3b7891}
+.car-name{font-size:23px;font-weight:bold}
+.stats{display:flex;gap:12px;margin:12px}
+.stat{background:#17364b;padding:10px;border-radius:10px;min-width:90px}
+.stat b{display:block;color:#00e5ff;margin-top:5px}
+.colors{display:flex;gap:12px;margin:14px}
+.color{width:34px;height:34px;border-radius:50%;border:3px solid white;padding:0}
+.nav{display:flex;gap:15px;margin:10px}
+#start{background:#00d6a0;color:#061a1a;font-size:17px;padding:16px 35px;margin-top:12px}
+#game{position:fixed;inset:0;display:none;background:#78b9d5}
+canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;pointer-events:none}
+.panel{background:#07111dcc;padding:9px 12px;border-radius:9px;font-weight:bold}
+#controls{position:absolute;bottom:15px;left:0;right:0;display:flex;justify-content:space-between;padding:0 15px}
+#controls button{font-size:23px;background:#07111dcc;color:white;min-width:65px}
+#rightControls{display:flex;gap:10px}
+#return{position:absolute;top:60px;right:10px;background:#e34b4b;color:white}
+#portrait{display:none}
+@media(orientation:portrait){
+#portrait{display:flex;position:fixed;z-index:10;inset:0;background:#07111d;color:white;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:22px}
+}
 </style>
 </head>
 <body>
 
-<div id="rotate">
- <div><div style="font-size:55px">📱 ↻</div><h2>Tourne ton téléphone</h2><p>Jeu en mode paysage</p></div>
-</div>
+<div id="portrait">↻<br>Tourne ton téléphone en mode paysage pour jouer.</div>
 
+<section id="garage">
+<h1>🏁 RACING CHALLENGE 3D CI</h1>
+<div class="subtitle">GARAGE — Choisis ta voiture de course</div>
+<div class="car-preview" id="preview">🏎️</div>
+<div class="car-name" id="carName">ÉCLAIR GT</div>
+<div class="stats">
+<div class="stat">Vitesse<b id="speedStat">90</b></div>
+<div class="stat">Freinage<b id="brakeStat">75</b></div>
+<div class="stat">Maniabilité<b id="handlingStat">85</b></div>
+</div>
+<div>CHOISIS TA COULEUR</div>
+<div class="colors">
+<button class="color" style="background:#ef3030" data-color="#ef3030"></button>
+<button class="color" style="background:#168cff" data-color="#168cff"></button>
+<button class="color" style="background:#f5c400" data-color="#f5c400"></button>
+<button class="color" style="background:#eeeeee" data-color="#eeeeee"></button>
+<button class="color" style="background:#22cc77" data-color="#22cc77"></button>
+</div>
+<div class="nav">
+<button id="previous">❮ PRÉCÉDENT</button>
+<button id="next">SUIVANT ❯</button>
+</div>
+<button id="start">COMMENCER LA COURSE ▶</button>
+</section>
+
+<section id="game">
+<canvas id="canvas"></canvas>
 <div id="hud">
- <div class="info">TOUR<br><span id="lap">1/3</span></div>
- <div class="info">VITESSE<br><span id="speed">0</span> km/h</div>
- <div class="info">POSITION<br><span id="position">4/4</span></div>
- <div class="info">TEMPS<br><span id="time">0:00</span></div>
+<div class="panel">VITESSE : <span id="speed">0</span> km/h</div>
+<div class="panel">POSITION : <span id="position">4</span>/4</div>
+<div class="panel">TOUR : <span id="lap">1</span>/3</div>
 </div>
-
+<button id="return">GARAGE</button>
 <div id="controls">
- <div class="group"><button id="left">◀</button><button id="right">▶</button></div>
- <div class="group"><button id="brake">FREIN</button><button id="gas">ACCÉLÉRER</button></div>
+<button id="left">◀</button>
+<div id="rightControls">
+<button id="brake">FREIN</button>
+<button id="accelerate">ACCÉLÉRER</button>
+<button id="right">▶</button>
 </div>
-
-<div id="screen">
- <div class="card">
-  <h1>🏎 RACING CHALLENGE 3D CI</h1>
-  <h2>MON GARAGE</h2>
-  <div id="carPreview">🏎️</div>
-  <div id="carName">ÉCLAIR GT</div>
-  <p id="carDesc">Une voiture sportive et rapide.</p>
-  <div class="colors" id="colors"></div>
-  <div class="stats">
-   Vitesse : <span id="statSpeed"></span><br>
-   Maniabilité : <span id="statHandling"></span><br>
-   Accélération : <span id="statAccel"></span><br>
-  </div>
-  <div class="actions">
-   <button id="previous">◀</button>
-   <button id="next">▶</button>
-  </div>
-  <p id="status">Choisis ta voiture !</p>
-  <button id="play">COMMENCER LA COURSE</button>
-  <p style="font-size:11px;color:#aaa">3 tours • 3 adversaires • 4 pilotes</p>
- </div>
 </div>
+</section>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 const cars=[
- {name:"ÉCLAIR GT",color:0xff2525,speed:260,handling:80,accel:90,desc:"Sportive, rapide et équilibrée."},
- {name:"BLUE STORM",color:0x247aff,speed:290,handling:70,accel:85,desc:"Une voiture puissante."},
- {name:"GOLDEN X",color:0xffc400,speed:250,handling:95,accel:80,desc:"Excellente maniabilité."},
- {name:"SHADOW",color:0x777777,speed:280,handling:85,accel:95,desc:"Une voiture performante."}
+{name:"ÉCLAIR GT",speed:90,brake:75,handling:85,emoji:"🏎️",color:"#ef3030"},
+{name:"BLUE STORM",speed:96,brake:70,handling:80,emoji:"🚙",color:"#168cff"},
+{name:"GOLDEN X",speed:88,brake:90,handling:75,emoji:"🏎️",color:"#f5c400"},
+{name:"SHADOW",speed:99,brake:65,handling:90,emoji:"🚗",color:"#eeeeee"}
 ];
-
-let selected=0;
-let selectedColor=null;
-const screen=document.getElementById("screen");
-const controls=document.getElementById("controls");
-
+let selected=0,selectedColor=cars[0].color;
+const $=id=>document.getElementById(id);
 function updateGarage(){
- const c=cars[selected];
- selectedColor=c.color;
- document.getElementById("carName").textContent=c.name;
- document.getElementById("carDesc").textContent=c.desc;
- document.getElementById("statSpeed").textContent=c.speed+" km/h";
- document.getElementById("statHandling").textContent=c.handling+"/100";
- document.getElementById("statAccel").textContent=c.accel+"/100";
- document.getElementById("carPreview").style.color="#"+c.color.toString(16).padStart(6,"0");
- document.getElementById("status").textContent="Voiture "+(selected+1)+" / "+cars.length;
+const c=cars[selected];
+$("carName").textContent=c.name;
+$("preview").textContent=c.emoji;
+$("preview").style.color=selectedColor;
+$("preview").style.textShadow="0 5px 15px #000";
+$("speedStat").textContent=c.speed;
+$("brakeStat").textContent=c.brake;
+$("handlingStat").textContent=c.handling;
 }
-
-document.getElementById("previous").onclick=()=>{
- selected=(selected+cars.length-1)%cars.length;updateGarage();
-};
-document.getElementById("next").onclick=()=>{
- selected=(selected+1)%cars.length;updateGarage();
-};
-
-const palette=[0xff2525,0x247aff,0xffc400,0xffffff,0x222222,0x18b878];
-const colorBox=document.getElementById("colors");
-palette.forEach(color=>{
- const b=document.createElement("button");
- b.className="color";
- b.style.background="#"+color.toString(16).padStart(6,"0");
- b.onclick=()=>{selectedColor=color;updateGarage();selectedColor=color;};
- colorBox.appendChild(b);
+$("previous").onclick=()=>{selected=(selected+3)%4;selectedColor=cars[selected].color;updateGarage()};
+$("next").onclick=()=>{selected=(selected+1)%4;selectedColor=cars[selected].color;updateGarage()};
+document.querySelectorAll(".color").forEach(b=>b.onclick=()=>{
+selectedColor=b.dataset.color;updateGarage();
 });
-
 updateGarage();
 
-// SCÈNE 3D
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87ceeb);
-scene.fog=new THREE.Fog(0x87ceeb,100,230);
+const canvas=$("canvas"),ctx=canvas.getContext("2d");
+let running=false,playerX=0,speed=0,distance=0,frame=0;
+let opponents=[-0.55,0,0.55];
+let keys={left:false,right:false,accelerate:false,brake:false};
+function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+addEventListener("resize",resize);resize();
 
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));
-renderer.shadowMap.enabled=true;
-document.body.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xffffff,0x53664a,2));
-const sun=new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(-30,60,20);
-scene.add(sun);
-
-const ground=new THREE.Mesh(
- new THREE.PlaneGeometry(500,500),
- new THREE.MeshStandardMaterial({color:0x287b38})
-);
-ground.rotation.x=-Math.PI/2;
-ground.position.y=-.15;
-scene.add(ground);
-
-const RX=42,RZ=26,ROAD=12,N=180;
-
-function ring(inner,outer,color,y){
- const v=[],idx=[];
- for(let i=0;i<=N;i++){
-  const a=i/N*Math.PI*2;
-  v.push((RX+inner)*Math.cos(a),y,(RZ+inner)*Math.sin(a));
-  v.push((RX+outer)*Math.cos(a),y,(RZ+outer)*Math.sin(a));
-  if(i<N){let k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}
- }
- const g=new THREE.BufferGeometry();
- g.setAttribute("position",new THREE.Float32BufferAttribute(v,3));
- g.setIndex(idx);g.computeVertexNormals();
- const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,side:THREE.DoubleSide}));
- scene.add(m);
+function drawCar(x,y,color,scale=1){
+ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ctx.fillStyle="#111";ctx.fillRect(-19,-5,8,30);ctx.fillRect(11,-5,8,30);
+ctx.fillStyle=color;ctx.fillRect(-17,-29,34,55);
+ctx.fillStyle="#b8e8ff";ctx.fillRect(-12,-22,24,13);
+ctx.fillStyle="#111";ctx.fillRect(-12,12,24,10);
+ctx.fillStyle="#fff";ctx.fillRect(-14,-27,6,4);ctx.fillRect(8,-27,6,4);
+ctx.restore();
 }
-ring(-ROAD/2,ROAD/2,0x34383d,.02);
-ring(-ROAD/2-.6,-ROAD/2,0xffffff,.05);
-ring(ROAD/2,ROAD/2+.6,0xffffff,.05);
-
-for(let i=0;i<60;i++){
- const a=i/60*Math.PI*2;
- const line=new THREE.Mesh(
-  new THREE.BoxGeometry(.3,.06,1.3),
-  new THREE.MeshStandardMaterial({color:0xffffff})
- );
- line.position.set(RX*Math.cos(a),.09,RZ*Math.sin(a));
- line.rotation.y=Math.atan2(-RX*Math.sin(a),RZ*Math.cos(a));
- scene.add(line);
+function draw(){
+if(!running)return;
+const w=innerWidth,h=innerHeight;
+ctx.clearRect(0,0,w,h);
+ctx.fillStyle="#68a9c2";ctx.fillRect(0,0,w,h*.42);
+ctx.fillStyle="#26834d";ctx.fillRect(0,h*.42,w,h*.58);
+let roadW=Math.min(w*.72,650),roadX=(w-roadW)/2;
+ctx.fillStyle="#33383d";ctx.fillRect(roadX,h*.35,roadW,h*.65);
+ctx.fillStyle="#fff";ctx.fillRect(roadX+8,h*.35,5,h*.65);ctx.fillRect(roadX+roadW-13,h*.35,5,h*.65);
+ctx.strokeStyle="#eee";ctx.lineWidth=4;ctx.setLineDash([35,30]);
+ctx.lineDashOffset=-frame%65;
+ctx.beginPath();ctx.moveTo(w/2,h*.35);ctx.lineTo(w/2,h);ctx.stroke();ctx.setLineDash([]);
+for(let i=0;i<opponents.length;i++){
+let y=h*.45+((frame*2+i*125)%(h*.45));
+drawCar(w/2+opponents[i]*roadW,y,"#168cff",.7);
 }
-
-function makeCar(color){
- const car=new THREE.Group();
- const body=new THREE.Mesh(
-  new THREE.BoxGeometry(2,.7,3.7),
-  new THREE.MeshStandardMaterial({color,metalness:.3,roughness:.4})
- );
- body.position.y=.8;car.add(body);
- const cabin=new THREE.Mesh(
-  new THREE.BoxGeometry(1.45,.65,1.7),
-  new THREE.MeshStandardMaterial({color:0x18354c})
- );
- cabin.position.set(0,1.43,-.1);car.add(cabin);
- for(const x of [-1,1])for(const z of [-1.25,1.25]){
-  const wheel=new THREE.Mesh(
-   new THREE.CylinderGeometry(.42,.42,.3,12),
-   new THREE.MeshStandardMaterial({color:0x111111})
-  );
-  wheel.rotation.z=Math.PI/2;
-  wheel.position.set(x,.43,z);car.add(wheel);
- }
- return car;
+drawCar(w/2+playerX*roadW*.35,h*.78,selectedColor,1.15);
+if(keys.left)playerX=Math.max(-1,playerX-.025);
+if(keys.right)playerX=Math.min(1,playerX+.025);
+if(keys.accelerate)speed=Math.min(cars[selected].speed+80,speed+0.7);
+else speed=Math.max(0,speed-.25);
+if(keys.brake)speed=Math.max(0,speed-1.2);
+distance+=speed/3600;
+$("speed").textContent=Math.round(speed);
+$("lap").textContent=Math.min(3,Math.floor(distance/1.5)+1);
+$("position").textContent=speed>100?1:speed>60?2:3;
+frame++;
+if(distance>=4.5){running=false;alert("🏁 Course terminée !");$("game").style.display="none";$("garage").style.display="flex";return}
+requestAnimationFrame(draw);
 }
-
-const player={car:makeCar(selectedColor),angle:-Math.PI/2,lane:-2,progress:0,speed:0};
-scene.add(player.car);
-
-const rivals=[
- {car:makeCar(0x247aff),angle:-Math.PI/2-.15,lane:1,progress:0,speed:0,skill:.78},
- {car:makeCar(0xffc400),angle:-Math.PI/2-.3,lane:-1,progress:0,speed:0,skill:.73},
- {car:makeCar(0xeeeeee),angle:-Math.PI/2-.45,lane:3,progress:0,speed:0,skill:.68}
-];
-rivals.forEach(r=>scene.add(r.car));
-
-function place(obj){
- const a=obj.angle;
- obj.car.position.set((RX+obj.lane)*Math.cos(a),0,(RZ+obj.lane)*Math.sin(a));
- obj.car.rotation.y=Math.atan2(RX*Math.sin(a),-RZ*Math.cos(a));
+function bind(id,key){
+const b=$(id);
+b.onpointerdown=e=>{e.preventDefault();keys[key]=true};
+b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[key]=false;
 }
-place(player);rivals.forEach(place);
-
-// COMMANDES
-let left=false,right=false,gas=false,brake=false;
-function bind(id,fn){
- const b=document.getElementById(id);
- b.addEventListener("pointerdown",e=>{e.preventDefault();fn(true);});
- ["pointerup","pointercancel","pointerleave"].forEach(t=>b.addEventListener(t,()=>fn(false)));
-}
-bind("left",v=>left=v);
-bind("right",v=>right=v);
-bind("gas",v=>gas=v);
-bind("brake",v=>brake=v);
-
-let running=false,counting=false,progress=0,raceTime=0;
-const startAngle=-Math.PI/2;
-
-function startRace(){
- player.car.material=null;
- player.car.children[0].material.color.setHex(selectedColor);
- player.angle=startAngle;
- player.lane=-2;player.speed=0;player.progress=0;
- rivals.forEach((r,i)=>{
-  r.angle=startAngle-.15*(i+1);
-  r.progress=0;r.speed=0;
- });
- raceTime=0;running=false;counting=true;
- document.getElementById("play").style.display="none";
- let n=3;
- document.getElementById("status").textContent="3";
- const timer=setInterval(()=>{
-  n--;
-  if(n>0)document.getElementById("status").textContent=n;
-  else{
-   clearInterval(timer);
-   counting=false;running=true;
-   screen.style.display="none";
-   controls.style.display="flex";
-  }
- },1000);
-}
-
-document.getElementById("play").onclick=()=>{
- if(counting)return;
- startRace();
+bind("left","left");bind("right","right");bind("accelerate","accelerate");bind("brake","brake");
+$("start").onclick=()=>{
+distance=0;speed=0;playerX=0;frame=0;
+$("garage").style.display="none";$("game").style.display="block";
+resize();running=true;draw();
 };
-
-function angleDiff(a,b){
- return Math.atan2(Math.sin(a-b),Math.cos(a-b));
-}
-
-function finish(){
- running=false;
- controls.style.display="none";
- screen.style.display="flex";
- const rank=1+rivals.filter(r=>r.progress>player.progress).length;
- document.getElementById("status").textContent=
- rank===1?"🏆 VICTOIRE !":"COURSE TERMINÉE — "+rank+"e PLACE";
- document.getElementById("play").textContent="REJOUER";
- document.getElementById("play").style.display="inline-block";
-}
-
-function update(dt){
- if(!running)return;
- raceTime+=dt/1000;
-
- const c=cars[selected];
- const maxSpeed=c.speed/290*.9;
- if(gas)player.speed+=.00055*dt*(c.accel/85);
- else player.speed-=.00018*dt;
- if(brake)player.speed-=.001*dt;
- player.speed=THREE.MathUtils.clamp(player.speed,0,maxSpeed);
-
- const turn=.018*dt*(1.1-(c.handling/200));
- if(left)player.lane-=turn;
- if(right)player.lane+=turn;
- player.lane=THREE.MathUtils.clamp(player.lane,-5,5);
-
- player.angle+=player.speed*dt*.0009;
- player.progress+=player.speed*dt*.0009/(Math.PI*2);
-
- rivals.forEach(r=>{
-  r.speed+=(r.skill-r.speed)*.004*dt;
-  r.angle+=r.speed*dt*.0009;
-  r.progress+=r.speed*dt*.0009/(Math.PI*2);
-  place(r);
- });
-
- place(player);
-
- // Collision simplifiée
- rivals.forEach(r=>{
-  if(Math.abs(angleDiff(player.angle,r.angle))<.05 &&
-     Math.abs(player.lane-r.lane)<2.2){
-   player.speed*=.985;
-  }
- });
-
- const p=player.car.position;
- const target=new THREE.Vector3(
-  p.x+Math.sin(player.angle)*13,8,
-  p.z-Math.cos(player.angle)*13
- );
- camera.position.lerp(target,.08);
- camera.lookAt(p.x,1,p.z);
-
- const rank=1+rivals.filter(r=>r.progress>player.progress).length;
- document.getElementById("position").textContent=rank+"/4";
- document.getElementById("speed").textContent=Math.round(player.speed*290);
- document.getElementById("lap").textContent=Math.min(3,Math.floor(player.progress)+1)+"/3";
- document.getElementById("time").textContent=
-  Math.floor(raceTime/60)+":"+String(Math.floor(raceTime%60)).padStart(2,"0");
-
- if(player.progress>=3)finish();
-}
-
-function animate(now){
- requestAnimationFrame(animate);
- if(!window.lastTime)window.lastTime=now;
- const dt=Math.min(now-window.lastTime,40);
- window.lastTime=now;
- update(dt);
- renderer.render(scene,camera);
-}
-animate(performance.now());
-
-addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
-});
+$("return").onclick=()=>{
+running=false;keys={left:false,right:false,accelerate:false,brake:false};
+$("game").style.display="none";$("garage").style.display="flex";
+};
 </script>
 </body>
 </html>
